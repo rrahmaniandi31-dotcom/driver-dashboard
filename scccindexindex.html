@@ -1,0 +1,1354 @@
+<html>
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name=Generator content="Microsoft Word 15 (filtered)">
+<style>
+<!--
+ /* Font Definitions */
+ @font-face
+	{font-family:"Cambria Math";
+	panose-1:2 4 5 3 5 4 6 3 2 4;}
+@font-face
+	{font-family:Aptos;
+	panose-1:2 11 0 4 2 2 2 2 2 4;}
+@font-face
+	{font-family:"Apple Color Emoji";
+	panose-1:0 0 0 0 0 0 0 0 0 0;}
+ /* Style Definitions */
+ p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{margin-top:0cm;
+	margin-right:0cm;
+	margin-bottom:8.0pt;
+	margin-left:0cm;
+	line-height:115%;
+	font-size:12.0pt;
+	font-family:"Aptos",sans-serif;}
+.MsoChpDefault
+	{font-family:"Aptos",sans-serif;}
+.MsoPapDefault
+	{margin-bottom:8.0pt;
+	line-height:115%;}
+@page WordSection1
+	{size:595.3pt 841.9pt;
+	margin:72.0pt 72.0pt 72.0pt 72.0pt;}
+div.WordSection1
+	{page:WordSection1;}
+-->
+</style>
+
+</head>
+
+<body lang=EN-GB style='word-wrap:break-word'>
+
+<div class=WordSection1>
+
+<p class=MsoNormal>&lt;!DOCTYPE html&gt;</p>
+
+<p class=MsoNormal>&lt;html lang=&quot;en&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;head&gt;</p>
+
+<p class=MsoNormal>&lt;meta charset=&quot;UTF-8&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;title&gt;Driver Ops Dashboard&lt;/title&gt;</p>
+
+<p class=MsoNormal>&lt;script
+src=&quot;https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js&quot;&gt;&lt;/script&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;style&gt;</p>
+
+<p class=MsoNormal>body {</p>
+
+<p class=MsoNormal>  margin: 0;</p>
+
+<p class=MsoNormal>  font-family: &quot;Segoe UI&quot;, sans-serif;</p>
+
+<p class=MsoNormal>  background: #0f172a;</p>
+
+<p class=MsoNormal>  color: #e5e7eb;</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>.container { display: flex; }</p>
+
+<p class=MsoNormal>.sidebar {</p>
+
+<p class=MsoNormal>  width: 220px;</p>
+
+<p class=MsoNormal>  background: #020617;</p>
+
+<p class=MsoNormal>  padding: 20px;</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>.sidebar button {</p>
+
+<p class=MsoNormal>  width: 100%;</p>
+
+<p class=MsoNormal>  margin: 5px 0;</p>
+
+<p class=MsoNormal>  padding: 10px;</p>
+
+<p class=MsoNormal>  background: #1e293b;</p>
+
+<p class=MsoNormal>  color: white;</p>
+
+<p class=MsoNormal>  border: none;</p>
+
+<p class=MsoNormal>  border-radius: 6px;</p>
+
+<p class=MsoNormal>  cursor: pointer;</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>.sidebar button:hover { background: #334155; }</p>
+
+<p class=MsoNormal>.main { flex: 1; padding: 20px; }</p>
+
+<p class=MsoNormal>table { width: 100%; border-collapse: collapse; margin-top:
+15px; background: #1e293b; }</p>
+
+<p class=MsoNormal>th, td { padding: 8px; border: 1px solid #334155;
+text-align: center; }</p>
+
+<p class=MsoNormal>th { background: #020617; }</p>
+
+<p class=MsoNormal>td { min-width: 100px; outline: none; }</p>
+
+<p class=MsoNormal>td:focus { background: #1d4ed8; color: white; }</p>
+
+<p class=MsoNormal>.good { background: #064e3b; }</p>
+
+<p class=MsoNormal>.bad { background: #7f1d1d; }</p>
+
+<p class=MsoNormal>input, button { padding: 6px; margin: 4px; }</p>
+
+<p class=MsoNormal>&lt;/style&gt;</p>
+
+<p class=MsoNormal>&lt;/head&gt;</p>
+
+<p class=MsoNormal>&lt;body&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;div class=&quot;container&quot;&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;div class=&quot;sidebar&quot;&gt;</p>
+
+<p class=MsoNormal>  &lt;button
+onclick=&quot;showPage('dashboard')&quot;&gt;Dashboard&lt;/button&gt;</p>
+
+<p class=MsoNormal>  &lt;button onclick=&quot;showPage('data')&quot;&gt;Data
+Entry&lt;/button&gt;</p>
+
+<p class=MsoNormal>  &lt;button
+onclick=&quot;showPage('mapping')&quot;&gt;Mapping&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;div class=&quot;main&quot;&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;!-- DASHBOARD --&gt;</p>
+
+<p class=MsoNormal>&lt;div id=&quot;dashboardPage&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;h2&gt;Driver Scorecard&lt;/h2&gt;</p>
+
+<p class=MsoNormal>&lt;input type=&quot;file&quot; id=&quot;upload&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;table
+id=&quot;table&quot;&gt;&lt;thead&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;/tbody&gt;&lt;/table&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;!-- DATA ENTRY --&gt;</p>
+
+<p class=MsoNormal>&lt;div id=&quot;dataPage&quot;
+style=&quot;display:none;&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;h2&gt;Data Entry&lt;/h2&gt;</p>
+
+<p class=MsoNormal>&lt;button onclick=&quot;addRow()&quot;&gt;<span
+style='font-family:"Apple Color Emoji"'>➕</span> Add Row&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;button onclick=&quot;saveData()&quot;&gt;<span
+style='font-family:"Apple Color Emoji"'>&#128190;</span> Save
+Data&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;table id=&quot;entryTable&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;thead&gt;</p>
+
+<p class=MsoNormal>&lt;tr&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;Transporter ID&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;Packages&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;DCR&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;DNR DPMO&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;LOR DPMO&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;SWC POD&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;SWC CC&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;CE&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;CDF&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;/tr&gt;</p>
+
+<p class=MsoNormal>&lt;/thead&gt;</p>
+
+<p class=MsoNormal>&lt;tbody&gt;&lt;/tbody&gt;</p>
+
+<p class=MsoNormal>&lt;/table&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;!-- MAPPING --&gt;</p>
+
+<p class=MsoNormal>&lt;div id=&quot;mappingPage&quot;
+style=&quot;display:none;&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;h2&gt;Mapping (Bulk Input)&lt;/h2&gt;</p>
+
+<p class=MsoNormal>&lt;button onclick=&quot;addMappingRow()&quot;&gt;<span
+style='font-family:"Apple Color Emoji"'>➕</span> Add Row&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;button onclick=&quot;saveMappings()&quot;&gt;<span
+style='font-family:"Apple Color Emoji"'>&#128190;</span> Save
+All&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;table id=&quot;mappingGrid&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Transporter
+ID&lt;/th&gt;&lt;th&gt;Driver Name&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</p>
+
+<p class=MsoNormal>&lt;tbody&gt;&lt;/tbody&gt;</p>
+
+<p class=MsoNormal>&lt;/table&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;script&gt;</p>
+
+<p class=MsoNormal>let tableData=[];</p>
+
+<p class=MsoNormal>let
+mappings=JSON.parse(localStorage.getItem(&quot;map&quot;))||{};</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Page switch</p>
+
+<p class=MsoNormal>function showPage(p){</p>
+
+<p class=MsoNormal> 
+dashboardPage.style.display=p===&quot;dashboard&quot;?&quot;block&quot;:&quot;none&quot;;</p>
+
+<p class=MsoNormal> 
+dataPage.style.display=p===&quot;data&quot;?&quot;block&quot;:&quot;none&quot;;</p>
+
+<p class=MsoNormal> 
+mappingPage.style.display=p===&quot;mapping&quot;?&quot;block&quot;:&quot;none&quot;;</p>
+
+<p class=MsoNormal>  if(p===&quot;mapping&quot;) renderMapping();</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// CSV Upload</p>
+
+<p class=MsoNormal>upload.onchange=e=&gt;{</p>
+
+<p class=MsoNormal>  Papa.parse(e.target.files[0],{</p>
+
+<p class=MsoNormal>    header:true,</p>
+
+<p class=MsoNormal>    skipEmptyLines:true,</p>
+
+<p class=MsoNormal>    complete:r=&gt;{</p>
+
+<p class=MsoNormal>      tableData=r.data;</p>
+
+<p class=MsoNormal>      processData();</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>};</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Add new row to data entry</p>
+
+<p class=MsoNormal>function addRow(){</p>
+
+<p class=MsoNormal>  let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>  for(let i=0;i&lt;9;i++){</p>
+
+<p class=MsoNormal>    let td=document.createElement(&quot;td&quot;);</p>
+
+<p class=MsoNormal>    td.contentEditable=true;</p>
+
+<p class=MsoNormal>    tr.appendChild(td);</p>
+
+<p class=MsoNormal>  }</p>
+
+<p class=MsoNormal> 
+entryTable.querySelector(&quot;tbody&quot;).appendChild(tr);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Save manual data from entry table</p>
+
+<p class=MsoNormal>function saveData(){</p>
+
+<p class=MsoNormal>  let rows=document.querySelectorAll(&quot;#entryTable tbody
+tr&quot;);</p>
+
+<p class=MsoNormal>  tableData=[];</p>
+
+<p class=MsoNormal>  rows.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    let cells=r.querySelectorAll(&quot;td&quot;);</p>
+
+<p class=MsoNormal>    tableData.push({</p>
+
+<p class=MsoNormal>      &quot;Transporter ID&quot;:cells[0].innerText,</p>
+
+<p class=MsoNormal>      &quot;Packages Delivered&quot;:cells[1].innerText,</p>
+
+<p class=MsoNormal>      &quot;DCR&quot;:cells[2].innerText,</p>
+
+<p class=MsoNormal>      &quot;DNR DPMO&quot;:cells[3].innerText,</p>
+
+<p class=MsoNormal>      &quot;LOR DPMO&quot;:cells[4].innerText,</p>
+
+<p class=MsoNormal>      &quot;SWC POD&quot;:cells[5].innerText,</p>
+
+<p class=MsoNormal>      &quot;SWC CC&quot;:cells[6].innerText,</p>
+
+<p class=MsoNormal>      &quot;CE&quot;:cells[7].innerText,</p>
+
+<p class=MsoNormal>      &quot;CDF&quot;:cells[8].innerText</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>  processData();</p>
+
+<p class=MsoNormal>  showPage(&quot;dashboard&quot;);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Process data</p>
+
+<p class=MsoNormal>function processData(){</p>
+
+<p class=MsoNormal>  formatPercentages();</p>
+
+<p class=MsoNormal>  calculateScores();</p>
+
+<p class=MsoNormal>  buildTable();</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Format percentages</p>
+
+<p class=MsoNormal>function formatPercentages(){</p>
+
+<p class=MsoNormal>  tableData.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    [&quot;DCR&quot;,&quot;SWC POD&quot;,&quot;SWC
+CC&quot;].forEach(k=&gt;{</p>
+
+<p class=MsoNormal>      let v=parseFloat(r[k]);</p>
+
+<p class=MsoNormal>      if(!isNaN(v)){</p>
+
+<p class=MsoNormal>        let p=v&lt;=1?v*100:v;</p>
+
+<p class=MsoNormal>        r[k+&quot;_num&quot;]=p;</p>
+
+<p class=MsoNormal>        r[k]=p.toFixed(2)+&quot;%&quot;;</p>
+
+<p class=MsoNormal>      }</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Calculate scores</p>
+
+<p class=MsoNormal>function calculateScores(){</p>
+
+<p class=MsoNormal>  tableData.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    let s=0;</p>
+
+<p class=MsoNormal>    s+=Math.min(r[&quot;DCR_num&quot;]/99.2,1)*40;</p>
+
+<p class=MsoNormal>    s+=Math.min(r[&quot;SWC POD_num&quot;]/98.5,1)*15;</p>
+
+<p class=MsoNormal>    s+=Math.min(r[&quot;SWC CC_num&quot;]/99,1)*15;</p>
+
+<p class=MsoNormal>    let d=parseFloat(r[&quot;DNR DPMO&quot;]);</p>
+
+<p class=MsoNormal>    if(d&lt;=1380)s+=15;</p>
+
+<p class=MsoNormal>    let c=parseFloat(r[&quot;CDF&quot;]);</p>
+
+<p class=MsoNormal>    s+=Math.min(c/90,1)*15;</p>
+
+<p class=MsoNormal>    if(r[&quot;CE&quot;]&gt;0)s-=10;</p>
+
+<p class=MsoNormal>    if(r[&quot;LOR DPMO&quot;]&gt;0)s-=10;</p>
+
+<p class=MsoNormal>    r.Score=Math.max(0,Math.min(100,s)).toFixed(1);</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>  tableData.sort((a,b)=&gt;b.Score-a.Score);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Build dashboard table</p>
+
+<p class=MsoNormal>function buildTable(){</p>
+
+<p class=MsoNormal>  let h=[&quot;Transporter
+ID&quot;,&quot;Score&quot;,&quot;Packages
+Delivered&quot;,&quot;DCR&quot;,&quot;DNR DPMO&quot;,&quot;SWC
+POD&quot;,&quot;SWC CC&quot;,&quot;CE&quot;,&quot;CDF&quot;];</p>
+
+<p class=MsoNormal>  let thead=table.tHead||table.createTHead();</p>
+
+<p class=MsoNormal>  let tbody=table.tBodies[0]||table.createTBody();</p>
+
+<p class=MsoNormal>  thead.innerHTML=&quot;&quot;;
+tbody.innerHTML=&quot;&quot;;</p>
+
+<p class=MsoNormal>  let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>  h.forEach(x=&gt;{let
+th=document.createElement(&quot;th&quot;); th.textContent=x;
+tr.appendChild(th);});</p>
+
+<p class=MsoNormal>  thead.appendChild(tr);</p>
+
+<p class=MsoNormal>  tableData.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>    h.forEach(x=&gt;{</p>
+
+<p class=MsoNormal>      let td=document.createElement(&quot;td&quot;);</p>
+
+<p class=MsoNormal>      let v=r[x];</p>
+
+<p class=MsoNormal>      if(x===&quot;Transporter ID&quot; &amp;&amp;
+mappings[v]) v=mappings[v];</p>
+
+<p class=MsoNormal>      td.textContent=v;</p>
+
+<p class=MsoNormal>      if(x===&quot;Score&quot;){</p>
+
+<p class=MsoNormal>        let s=parseFloat(v);</p>
+
+<p class=MsoNormal>        if(s&gt;=90) td.classList.add(&quot;good&quot;);</p>
+
+<p class=MsoNormal>        if(s&lt;75) td.classList.add(&quot;bad&quot;);</p>
+
+<p class=MsoNormal>      }</p>
+
+<p class=MsoNormal>      tr.appendChild(td);</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>    tbody.appendChild(tr);</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// --- Mapping logic ---</p>
+
+<p class=MsoNormal>function addMappingRow(){</p>
+
+<p class=MsoNormal>  let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>  for(let i=0;i&lt;2;i++){</p>
+
+<p class=MsoNormal>    let td=document.createElement(&quot;td&quot;);</p>
+
+<p class=MsoNormal>    td.contentEditable=true;</p>
+
+<p class=MsoNormal>    tr.appendChild(td);</p>
+
+<p class=MsoNormal>  }</p>
+
+<p class=MsoNormal>  document.querySelector(&quot;#mappingGrid
+tbody&quot;).appendChild(tr);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>function saveMappings(){</p>
+
+<p class=MsoNormal>  let rows=document.querySelectorAll(&quot;#mappingGrid
+tbody tr&quot;);</p>
+
+<p class=MsoNormal>  mappings={};</p>
+
+<p class=MsoNormal>  rows.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    let cells=r.querySelectorAll(&quot;td&quot;);</p>
+
+<p class=MsoNormal>    let id=cells[0].innerText.trim();</p>
+
+<p class=MsoNormal>    let name=cells[1].innerText.trim();</p>
+
+<p class=MsoNormal>    if(id &amp;&amp; name) mappings[id]=name;</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal> 
+localStorage.setItem(&quot;map&quot;,JSON.stringify(mappings));</p>
+
+<p class=MsoNormal>  alert(&quot;Mappings saved!&quot;);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>function renderMapping(){</p>
+
+<p class=MsoNormal>  let tbody=document.querySelector(&quot;#mappingGrid
+tbody&quot;);</p>
+
+<p class=MsoNormal>  tbody.innerHTML=&quot;&quot;;</p>
+
+<p class=MsoNormal>  Object.keys(mappings).forEach(id=&gt;{</p>
+
+<p class=MsoNormal>    let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>    let td1=document.createElement(&quot;td&quot;);
+td1.contentEditable=true; td1.innerText=id;</p>
+
+<p class=MsoNormal>    let td2=document.createElement(&quot;td&quot;);
+td2.contentEditable=true; td2.innerText=mappings[id];</p>
+
+<p class=MsoNormal>    tr.appendChild(td1); tr.appendChild(td2);</p>
+
+<p class=MsoNormal>    tbody.appendChild(tr);</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// --- Excel-like behavior ---</p>
+
+<p class=MsoNormal>function enableExcelLike(tableId, cols){</p>
+
+<p class=MsoNormal>  const table=document.getElementById(tableId);</p>
+
+<p class=MsoNormal>  table.addEventListener(&quot;keydown&quot;,function(e){</p>
+
+<p class=MsoNormal>    const td=e.target;</p>
+
+<p class=MsoNormal>    if(td.tagName!==&quot;TD&quot;) return;</p>
+
+<p class=MsoNormal>    const tr=td.parentElement;</p>
+
+<p class=MsoNormal>    const rowIndex=tr.rowIndex-1;</p>
+
+<p class=MsoNormal>    const colIndex=td.cellIndex;</p>
+
+<p class=MsoNormal>    if(e.key===&quot;Enter&quot;){ e.preventDefault();
+moveToCell(table,rowIndex+1,colIndex,cols);}</p>
+
+<p class=MsoNormal>    if(e.key===&quot;Tab&quot;){ e.preventDefault();
+moveToCell(table,rowIndex,colIndex+1,cols);}</p>
+
+<p class=MsoNormal>    if(e.key===&quot;ArrowDown&quot;)
+moveToCell(table,rowIndex+1,colIndex,cols);</p>
+
+<p class=MsoNormal>    if(e.key===&quot;ArrowUp&quot;)
+moveToCell(table,rowIndex-1,colIndex,cols);</p>
+
+<p class=MsoNormal>    if(e.key===&quot;ArrowRight&quot;)
+moveToCell(table,rowIndex,colIndex+1,cols);</p>
+
+<p class=MsoNormal>    if(e.key===&quot;ArrowLeft&quot;)
+moveToCell(table,rowIndex,colIndex-1,cols);</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>  table.addEventListener(&quot;paste&quot;,function(e){</p>
+
+<p class=MsoNormal>    e.preventDefault();</p>
+
+<p class=MsoNormal>    const
+clipboard=e.clipboardData.getData(&quot;text&quot;);</p>
+
+<p class=MsoNormal>    const
+rows=clipboard.split(&quot;\n&quot;).map(r=&gt;r.split(&quot;\t&quot;));</p>
+
+<p class=MsoNormal>    const startCell=document.activeElement;</p>
+
+<p class=MsoNormal>    const startRow=startCell.parentElement.rowIndex-1;</p>
+
+<p class=MsoNormal>    const startCol=startCell.cellIndex;</p>
+
+<p class=MsoNormal>    rows.forEach((row,i)=&gt;{</p>
+
+<p class=MsoNormal>      let tr=table.rows[startRow+i+1];</p>
+
+<p class=MsoNormal>      if(!tr){ tr=table.insertRow(); for(let
+c=0;c&lt;cols;c++){ let td=tr.insertCell(); td.contentEditable=true; } }</p>
+
+<p class=MsoNormal>      row.forEach((cell,j)=&gt;{ if(startCol+j&lt;cols)
+tr.cells[startCol+j].innerText=cell; });</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>function moveToCell(table,row,col,cols){</p>
+
+<p class=MsoNormal>  if(col&gt;=cols){ col=0; row++; }</p>
+
+<p class=MsoNormal>  let tr=table.rows[row+1];</p>
+
+<p class=MsoNormal>  if(!tr){ tr=table.insertRow(); for(let i=0;i&lt;cols;i++){
+let td=tr.insertCell(); td.contentEditable=true; } }</p>
+
+<p class=MsoNormal>  const cell=tr.cells[col];</p>
+
+<p class=MsoNormal>  if(cell) cell.focus();</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Enable Excel-like navigation</p>
+
+<p class=MsoNormal>enableExcelLike(&quot;entryTable&quot;,9);</p>
+
+<p class=MsoNormal>enableExcelLike(&quot;mappingGrid&quot;,2);</p>
+
+<p class=MsoNormal>&lt;/script&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;/body&gt;</p>
+
+<p class=MsoNormal>&lt;/html&gt;&lt;!DOCTYPE html&gt;</p>
+
+<p class=MsoNormal>&lt;html lang=&quot;en&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;head&gt;</p>
+
+<p class=MsoNormal>&lt;meta charset=&quot;UTF-8&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;title&gt;Driver Ops Dashboard&lt;/title&gt;</p>
+
+<p class=MsoNormal>&lt;script
+src=&quot;https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js&quot;&gt;&lt;/script&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;style&gt;</p>
+
+<p class=MsoNormal>body {</p>
+
+<p class=MsoNormal>  margin: 0;</p>
+
+<p class=MsoNormal>  font-family: &quot;Segoe UI&quot;, sans-serif;</p>
+
+<p class=MsoNormal>  background: #0f172a;</p>
+
+<p class=MsoNormal>  color: #e5e7eb;</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>.container { display: flex; }</p>
+
+<p class=MsoNormal>.sidebar {</p>
+
+<p class=MsoNormal>  width: 220px;</p>
+
+<p class=MsoNormal>  background: #020617;</p>
+
+<p class=MsoNormal>  padding: 20px;</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>.sidebar button {</p>
+
+<p class=MsoNormal>  width: 100%;</p>
+
+<p class=MsoNormal>  margin: 5px 0;</p>
+
+<p class=MsoNormal>  padding: 10px;</p>
+
+<p class=MsoNormal>  background: #1e293b;</p>
+
+<p class=MsoNormal>  color: white;</p>
+
+<p class=MsoNormal>  border: none;</p>
+
+<p class=MsoNormal>  border-radius: 6px;</p>
+
+<p class=MsoNormal>  cursor: pointer;</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>.sidebar button:hover { background: #334155; }</p>
+
+<p class=MsoNormal>.main { flex: 1; padding: 20px; }</p>
+
+<p class=MsoNormal>table { width: 100%; border-collapse: collapse; margin-top:
+15px; background: #1e293b; }</p>
+
+<p class=MsoNormal>th, td { padding: 8px; border: 1px solid #334155;
+text-align: center; }</p>
+
+<p class=MsoNormal>th { background: #020617; }</p>
+
+<p class=MsoNormal>td { min-width: 100px; outline: none; }</p>
+
+<p class=MsoNormal>td:focus { background: #1d4ed8; color: white; }</p>
+
+<p class=MsoNormal>.good { background: #064e3b; }</p>
+
+<p class=MsoNormal>.bad { background: #7f1d1d; }</p>
+
+<p class=MsoNormal>input, button { padding: 6px; margin: 4px; }</p>
+
+<p class=MsoNormal>&lt;/style&gt;</p>
+
+<p class=MsoNormal>&lt;/head&gt;</p>
+
+<p class=MsoNormal>&lt;body&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;div class=&quot;container&quot;&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;div class=&quot;sidebar&quot;&gt;</p>
+
+<p class=MsoNormal>  &lt;button
+onclick=&quot;showPage('dashboard')&quot;&gt;Dashboard&lt;/button&gt;</p>
+
+<p class=MsoNormal>  &lt;button onclick=&quot;showPage('data')&quot;&gt;Data
+Entry&lt;/button&gt;</p>
+
+<p class=MsoNormal>  &lt;button
+onclick=&quot;showPage('mapping')&quot;&gt;Mapping&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;div class=&quot;main&quot;&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;!-- DASHBOARD --&gt;</p>
+
+<p class=MsoNormal>&lt;div id=&quot;dashboardPage&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;h2&gt;Driver Scorecard&lt;/h2&gt;</p>
+
+<p class=MsoNormal>&lt;input type=&quot;file&quot; id=&quot;upload&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;table
+id=&quot;table&quot;&gt;&lt;thead&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;/tbody&gt;&lt;/table&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;!-- DATA ENTRY --&gt;</p>
+
+<p class=MsoNormal>&lt;div id=&quot;dataPage&quot;
+style=&quot;display:none;&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;h2&gt;Data Entry&lt;/h2&gt;</p>
+
+<p class=MsoNormal>&lt;button onclick=&quot;addRow()&quot;&gt;<span
+style='font-family:"Apple Color Emoji"'>➕</span> Add Row&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;button onclick=&quot;saveData()&quot;&gt;<span
+style='font-family:"Apple Color Emoji"'>&#128190;</span> Save
+Data&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;table id=&quot;entryTable&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;thead&gt;</p>
+
+<p class=MsoNormal>&lt;tr&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;Transporter ID&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;Packages&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;DCR&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;DNR DPMO&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;LOR DPMO&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;SWC POD&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;SWC CC&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;CE&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;th&gt;CDF&lt;/th&gt;</p>
+
+<p class=MsoNormal>&lt;/tr&gt;</p>
+
+<p class=MsoNormal>&lt;/thead&gt;</p>
+
+<p class=MsoNormal>&lt;tbody&gt;&lt;/tbody&gt;</p>
+
+<p class=MsoNormal>&lt;/table&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;!-- MAPPING --&gt;</p>
+
+<p class=MsoNormal>&lt;div id=&quot;mappingPage&quot;
+style=&quot;display:none;&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;h2&gt;Mapping (Bulk Input)&lt;/h2&gt;</p>
+
+<p class=MsoNormal>&lt;button onclick=&quot;addMappingRow()&quot;&gt;<span
+style='font-family:"Apple Color Emoji"'>➕</span> Add Row&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;button onclick=&quot;saveMappings()&quot;&gt;<span
+style='font-family:"Apple Color Emoji"'>&#128190;</span> Save
+All&lt;/button&gt;</p>
+
+<p class=MsoNormal>&lt;table id=&quot;mappingGrid&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Transporter
+ID&lt;/th&gt;&lt;th&gt;Driver Name&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</p>
+
+<p class=MsoNormal>&lt;tbody&gt;&lt;/tbody&gt;</p>
+
+<p class=MsoNormal>&lt;/table&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;script&gt;</p>
+
+<p class=MsoNormal>let tableData=[];</p>
+
+<p class=MsoNormal>let
+mappings=JSON.parse(localStorage.getItem(&quot;map&quot;))||{};</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Page switch</p>
+
+<p class=MsoNormal>function showPage(p){</p>
+
+<p class=MsoNormal> 
+dashboardPage.style.display=p===&quot;dashboard&quot;?&quot;block&quot;:&quot;none&quot;;</p>
+
+<p class=MsoNormal> 
+dataPage.style.display=p===&quot;data&quot;?&quot;block&quot;:&quot;none&quot;;</p>
+
+<p class=MsoNormal> 
+mappingPage.style.display=p===&quot;mapping&quot;?&quot;block&quot;:&quot;none&quot;;</p>
+
+<p class=MsoNormal>  if(p===&quot;mapping&quot;) renderMapping();</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// CSV Upload</p>
+
+<p class=MsoNormal>upload.onchange=e=&gt;{</p>
+
+<p class=MsoNormal>  Papa.parse(e.target.files[0],{</p>
+
+<p class=MsoNormal>    header:true,</p>
+
+<p class=MsoNormal>    skipEmptyLines:true,</p>
+
+<p class=MsoNormal>    complete:r=&gt;{</p>
+
+<p class=MsoNormal>      tableData=r.data;</p>
+
+<p class=MsoNormal>      processData();</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>};</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Add new row to data entry</p>
+
+<p class=MsoNormal>function addRow(){</p>
+
+<p class=MsoNormal>  let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>  for(let i=0;i&lt;9;i++){</p>
+
+<p class=MsoNormal>    let td=document.createElement(&quot;td&quot;);</p>
+
+<p class=MsoNormal>    td.contentEditable=true;</p>
+
+<p class=MsoNormal>    tr.appendChild(td);</p>
+
+<p class=MsoNormal>  }</p>
+
+<p class=MsoNormal> 
+entryTable.querySelector(&quot;tbody&quot;).appendChild(tr);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Save manual data from entry table</p>
+
+<p class=MsoNormal>function saveData(){</p>
+
+<p class=MsoNormal>  let rows=document.querySelectorAll(&quot;#entryTable tbody
+tr&quot;);</p>
+
+<p class=MsoNormal>  tableData=[];</p>
+
+<p class=MsoNormal>  rows.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    let cells=r.querySelectorAll(&quot;td&quot;);</p>
+
+<p class=MsoNormal>    tableData.push({</p>
+
+<p class=MsoNormal>      &quot;Transporter ID&quot;:cells[0].innerText,</p>
+
+<p class=MsoNormal>      &quot;Packages Delivered&quot;:cells[1].innerText,</p>
+
+<p class=MsoNormal>      &quot;DCR&quot;:cells[2].innerText,</p>
+
+<p class=MsoNormal>      &quot;DNR DPMO&quot;:cells[3].innerText,</p>
+
+<p class=MsoNormal>      &quot;LOR DPMO&quot;:cells[4].innerText,</p>
+
+<p class=MsoNormal>      &quot;SWC POD&quot;:cells[5].innerText,</p>
+
+<p class=MsoNormal>      &quot;SWC CC&quot;:cells[6].innerText,</p>
+
+<p class=MsoNormal>      &quot;CE&quot;:cells[7].innerText,</p>
+
+<p class=MsoNormal>      &quot;CDF&quot;:cells[8].innerText</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>  processData();</p>
+
+<p class=MsoNormal>  showPage(&quot;dashboard&quot;);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Process data</p>
+
+<p class=MsoNormal>function processData(){</p>
+
+<p class=MsoNormal>  formatPercentages();</p>
+
+<p class=MsoNormal>  calculateScores();</p>
+
+<p class=MsoNormal>  buildTable();</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Format percentages</p>
+
+<p class=MsoNormal>function formatPercentages(){</p>
+
+<p class=MsoNormal>  tableData.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    [&quot;DCR&quot;,&quot;SWC POD&quot;,&quot;SWC
+CC&quot;].forEach(k=&gt;{</p>
+
+<p class=MsoNormal>      let v=parseFloat(r[k]);</p>
+
+<p class=MsoNormal>      if(!isNaN(v)){</p>
+
+<p class=MsoNormal>        let p=v&lt;=1?v*100:v;</p>
+
+<p class=MsoNormal>        r[k+&quot;_num&quot;]=p;</p>
+
+<p class=MsoNormal>        r[k]=p.toFixed(2)+&quot;%&quot;;</p>
+
+<p class=MsoNormal>      }</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Calculate scores</p>
+
+<p class=MsoNormal>function calculateScores(){</p>
+
+<p class=MsoNormal>  tableData.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    let s=0;</p>
+
+<p class=MsoNormal>    s+=Math.min(r[&quot;DCR_num&quot;]/99.2,1)*40;</p>
+
+<p class=MsoNormal>    s+=Math.min(r[&quot;SWC POD_num&quot;]/98.5,1)*15;</p>
+
+<p class=MsoNormal>    s+=Math.min(r[&quot;SWC CC_num&quot;]/99,1)*15;</p>
+
+<p class=MsoNormal>    let d=parseFloat(r[&quot;DNR DPMO&quot;]);</p>
+
+<p class=MsoNormal>    if(d&lt;=1380)s+=15;</p>
+
+<p class=MsoNormal>    let c=parseFloat(r[&quot;CDF&quot;]);</p>
+
+<p class=MsoNormal>    s+=Math.min(c/90,1)*15;</p>
+
+<p class=MsoNormal>    if(r[&quot;CE&quot;]&gt;0)s-=10;</p>
+
+<p class=MsoNormal>    if(r[&quot;LOR DPMO&quot;]&gt;0)s-=10;</p>
+
+<p class=MsoNormal>    r.Score=Math.max(0,Math.min(100,s)).toFixed(1);</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>  tableData.sort((a,b)=&gt;b.Score-a.Score);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Build dashboard table</p>
+
+<p class=MsoNormal>function buildTable(){</p>
+
+<p class=MsoNormal>  let h=[&quot;Transporter
+ID&quot;,&quot;Score&quot;,&quot;Packages
+Delivered&quot;,&quot;DCR&quot;,&quot;DNR DPMO&quot;,&quot;SWC
+POD&quot;,&quot;SWC CC&quot;,&quot;CE&quot;,&quot;CDF&quot;];</p>
+
+<p class=MsoNormal>  let thead=table.tHead||table.createTHead();</p>
+
+<p class=MsoNormal>  let tbody=table.tBodies[0]||table.createTBody();</p>
+
+<p class=MsoNormal>  thead.innerHTML=&quot;&quot;;
+tbody.innerHTML=&quot;&quot;;</p>
+
+<p class=MsoNormal>  let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>  h.forEach(x=&gt;{let
+th=document.createElement(&quot;th&quot;); th.textContent=x;
+tr.appendChild(th);});</p>
+
+<p class=MsoNormal>  thead.appendChild(tr);</p>
+
+<p class=MsoNormal>  tableData.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>    h.forEach(x=&gt;{</p>
+
+<p class=MsoNormal>      let td=document.createElement(&quot;td&quot;);</p>
+
+<p class=MsoNormal>      let v=r[x];</p>
+
+<p class=MsoNormal>      if(x===&quot;Transporter ID&quot; &amp;&amp;
+mappings[v]) v=mappings[v];</p>
+
+<p class=MsoNormal>      td.textContent=v;</p>
+
+<p class=MsoNormal>      if(x===&quot;Score&quot;){</p>
+
+<p class=MsoNormal>        let s=parseFloat(v);</p>
+
+<p class=MsoNormal>        if(s&gt;=90) td.classList.add(&quot;good&quot;);</p>
+
+<p class=MsoNormal>        if(s&lt;75) td.classList.add(&quot;bad&quot;);</p>
+
+<p class=MsoNormal>      }</p>
+
+<p class=MsoNormal>      tr.appendChild(td);</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>    tbody.appendChild(tr);</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// --- Mapping logic ---</p>
+
+<p class=MsoNormal>function addMappingRow(){</p>
+
+<p class=MsoNormal>  let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>  for(let i=0;i&lt;2;i++){</p>
+
+<p class=MsoNormal>    let td=document.createElement(&quot;td&quot;);</p>
+
+<p class=MsoNormal>    td.contentEditable=true;</p>
+
+<p class=MsoNormal>    tr.appendChild(td);</p>
+
+<p class=MsoNormal>  }</p>
+
+<p class=MsoNormal>  document.querySelector(&quot;#mappingGrid
+tbody&quot;).appendChild(tr);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>function saveMappings(){</p>
+
+<p class=MsoNormal>  let rows=document.querySelectorAll(&quot;#mappingGrid
+tbody tr&quot;);</p>
+
+<p class=MsoNormal>  mappings={};</p>
+
+<p class=MsoNormal>  rows.forEach(r=&gt;{</p>
+
+<p class=MsoNormal>    let cells=r.querySelectorAll(&quot;td&quot;);</p>
+
+<p class=MsoNormal>    let id=cells[0].innerText.trim();</p>
+
+<p class=MsoNormal>    let name=cells[1].innerText.trim();</p>
+
+<p class=MsoNormal>    if(id &amp;&amp; name) mappings[id]=name;</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal> 
+localStorage.setItem(&quot;map&quot;,JSON.stringify(mappings));</p>
+
+<p class=MsoNormal>  alert(&quot;Mappings saved!&quot;);</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>function renderMapping(){</p>
+
+<p class=MsoNormal>  let tbody=document.querySelector(&quot;#mappingGrid
+tbody&quot;);</p>
+
+<p class=MsoNormal>  tbody.innerHTML=&quot;&quot;;</p>
+
+<p class=MsoNormal>  Object.keys(mappings).forEach(id=&gt;{</p>
+
+<p class=MsoNormal>    let tr=document.createElement(&quot;tr&quot;);</p>
+
+<p class=MsoNormal>    let td1=document.createElement(&quot;td&quot;);
+td1.contentEditable=true; td1.innerText=id;</p>
+
+<p class=MsoNormal>    let td2=document.createElement(&quot;td&quot;);
+td2.contentEditable=true; td2.innerText=mappings[id];</p>
+
+<p class=MsoNormal>    tr.appendChild(td1); tr.appendChild(td2);</p>
+
+<p class=MsoNormal>    tbody.appendChild(tr);</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// --- Excel-like behavior ---</p>
+
+<p class=MsoNormal>function enableExcelLike(tableId, cols){</p>
+
+<p class=MsoNormal>  const table=document.getElementById(tableId);</p>
+
+<p class=MsoNormal>  table.addEventListener(&quot;keydown&quot;,function(e){</p>
+
+<p class=MsoNormal>    const td=e.target;</p>
+
+<p class=MsoNormal>    if(td.tagName!==&quot;TD&quot;) return;</p>
+
+<p class=MsoNormal>    const tr=td.parentElement;</p>
+
+<p class=MsoNormal>    const rowIndex=tr.rowIndex-1;</p>
+
+<p class=MsoNormal>    const colIndex=td.cellIndex;</p>
+
+<p class=MsoNormal>    if(e.key===&quot;Enter&quot;){ e.preventDefault();
+moveToCell(table,rowIndex+1,colIndex,cols);}</p>
+
+<p class=MsoNormal>    if(e.key===&quot;Tab&quot;){ e.preventDefault();
+moveToCell(table,rowIndex,colIndex+1,cols);}</p>
+
+<p class=MsoNormal>    if(e.key===&quot;ArrowDown&quot;)
+moveToCell(table,rowIndex+1,colIndex,cols);</p>
+
+<p class=MsoNormal>    if(e.key===&quot;ArrowUp&quot;)
+moveToCell(table,rowIndex-1,colIndex,cols);</p>
+
+<p class=MsoNormal>    if(e.key===&quot;ArrowRight&quot;)
+moveToCell(table,rowIndex,colIndex+1,cols);</p>
+
+<p class=MsoNormal>    if(e.key===&quot;ArrowLeft&quot;)
+moveToCell(table,rowIndex,colIndex-1,cols);</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>  table.addEventListener(&quot;paste&quot;,function(e){</p>
+
+<p class=MsoNormal>    e.preventDefault();</p>
+
+<p class=MsoNormal>    const
+clipboard=e.clipboardData.getData(&quot;text&quot;);</p>
+
+<p class=MsoNormal>    const
+rows=clipboard.split(&quot;\n&quot;).map(r=&gt;r.split(&quot;\t&quot;));</p>
+
+<p class=MsoNormal>    const startCell=document.activeElement;</p>
+
+<p class=MsoNormal>    const startRow=startCell.parentElement.rowIndex-1;</p>
+
+<p class=MsoNormal>    const startCol=startCell.cellIndex;</p>
+
+<p class=MsoNormal>    rows.forEach((row,i)=&gt;{</p>
+
+<p class=MsoNormal>      let tr=table.rows[startRow+i+1];</p>
+
+<p class=MsoNormal>      if(!tr){ tr=table.insertRow(); for(let
+c=0;c&lt;cols;c++){ let td=tr.insertCell(); td.contentEditable=true; } }</p>
+
+<p class=MsoNormal>      row.forEach((cell,j)=&gt;{ if(startCol+j&lt;cols)
+tr.cells[startCol+j].innerText=cell; });</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>  });</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>function moveToCell(table,row,col,cols){</p>
+
+<p class=MsoNormal>  if(col&gt;=cols){ col=0; row++; }</p>
+
+<p class=MsoNormal>  let tr=table.rows[row+1];</p>
+
+<p class=MsoNormal>  if(!tr){ tr=table.insertRow(); for(let i=0;i&lt;cols;i++){
+let td=tr.insertCell(); td.contentEditable=true; } }</p>
+
+<p class=MsoNormal>  const cell=tr.cells[col];</p>
+
+<p class=MsoNormal>  if(cell) cell.focus();</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// Enable Excel-like navigation</p>
+
+<p class=MsoNormal>enableExcelLike(&quot;entryTable&quot;,9);</p>
+
+<p class=MsoNormal>enableExcelLike(&quot;mappingGrid&quot;,2);</p>
+
+<p class=MsoNormal>&lt;/script&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&lt;/body&gt;</p>
+
+<p class=MsoNormal>&lt;/html&gt;</p>
+
+</div>
+
+</body>
+
+</html>
